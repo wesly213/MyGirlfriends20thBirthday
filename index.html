@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday My Love!</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+<style>
+body {
+    background-color: #ffc0cb;
+    color: white;
+    font-family: 'Pacifico', cursive;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Text and terminal animation */
+#terminal {
+    white-space: pre-line;
+    text-align: center;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    margin-bottom: 2vh;
+    z-index: 1;
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.4);
+    opacity: 0;
+    animation: fadeInTerminal 1s forwards;
+}
+@keyframes fadeInTerminal { to { opacity: 1; } }
+
+/* Button styling */
+#showCakeBtn {
+    display: none;
+    margin-top: 2vh;
+    padding: 0.7em 1.5em;
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    background-color: #ff69b4;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 1;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+}
+#showCakeBtn:hover {
+    transform: scale(1.05);
+}
+
+/* Cake and message container */
+.cake-container {
+    display: none;
+    margin-top: 3vh;
+    z-index: 1;
+    text-align: center;
+    transform: scale(0);
+    animation: popCake 0.6s forwards;
+}
+@keyframes popCake {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+#cake-img {
+    width: clamp(200px, 60vw, 400px);
+    border-radius: 15px;
+    transition: transform 0.3s ease;
+    cursor: pointer;
+}
+#cake-img:hover {
+    transform: scale(1.05);
+}
+
+/* Message below cake */
+#specialMessage {
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    margin-top: 15px;
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.4);
+    opacity: 0;
+    transform: translateY(20px);
+}
+@keyframes fadeInMessage { to { opacity: 1; transform: translateY(0); } }
+
+/* Clouds and birds */
+.flying {
+    position: absolute;
+    height: auto;
+    z-index: 0;
+}
+
+/* Confetti and hearts */
+.effect {
+    position: absolute;
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Mobile-first adjustments */
+@media (max-width: 600px) {
+    #terminal { margin: 0 10px; }
+    #cake-img { width: 80vw; }
+}
+
+/* Tablet adjustments */
+@media (min-width: 601px) and (max-width: 1024px) {
+    #cake-img { width: 50vw; }
+    #showCakeBtn { padding: 1em 2em; }
+}
+</style>
+</head>
+<body>
+
+<div id="terminal"></div>
+<button id="showCakeBtn">Click for a little surprise</button>
+<div class="cake-container" id="cake">
+    <img id="cake-img" src="cake.png" alt="Birthday Cake">
+    <div id="specialMessage"></div>
+</div>
+
+<script>
+// Typewriter text
+const messages = ["Hello my love!", "It's your Birthday today!", "Happy 20th Birthday My Love! ❤"];
+const terminal = document.getElementById("terminal");
+let currentMessage = 0, currentChar = 0;
+
+function typeMessage() {
+    if (currentMessage < messages.length) {
+        if (currentChar < messages[currentMessage].length) {
+            terminal.innerHTML += messages[currentMessage][currentChar++];
+            setTimeout(typeMessage, 100);
+        } else {
+            terminal.innerHTML += "\n";
+            currentMessage++;
+            currentChar = 0;
+            setTimeout(typeMessage, 500);
+        }
+    } else {
+        const btn = document.getElementById("showCakeBtn");
+        btn.style.display = "inline-block";
+        btn.style.opacity = 0;
+        btn.style.transition = "opacity 1s ease";
+        setTimeout(() => { btn.style.opacity = 1; }, 100);
+    }
+}
+typeMessage();
+
+// Create clouds and birds
+const clouds = [], birds = [];
+function createFlyingObjects() {
+    for (let i = 0; i < 10; i++) {
+        const cloud = document.createElement("img");
+        cloud.src = "cloud.png";
+        cloud.className = "flying";
+        cloud.style.top = Math.random() * 250 + "px";
+        cloud.style.width = 100 + Math.random() * 100 + "px";
+        cloud.style.left = Math.random() * window.innerWidth + "px";
+        document.body.appendChild(cloud);
+        clouds.push({element: cloud, speed: 0.2 + Math.random() * 0.3});
+    }
+    for (let i = 0; i < 8; i++) {
+        const bird = document.createElement("img");
+        bird.src = "bird.png";
+        bird.className = "flying";
+        bird.style.top = Math.random() * 300 + "px";
+        bird.style.width = 40 + Math.random() * 40 + "px";
+        bird.style.left = Math.random() * window.innerWidth + "px";
+        document.body.appendChild(bird);
+        birds.push({element: bird, speed: 0.3 + Math.random() * 0.3});
+    }
+}
+createFlyingObjects();
+
+function animate() {
+    clouds.forEach(cloud => {
+        let left = parseFloat(cloud.element.style.left);
+        left -= cloud.speed;
+        if (left + cloud.element.width < 0) {
+            left = window.innerWidth;
+            cloud.element.style.top = Math.random() * 250 + "px";
+        }
+        cloud.element.style.left = left + "px";
+    });
+    birds.forEach(bird => {
+        let left = parseFloat(bird.element.style.left);
+        left -= bird.speed;
+        if (left + bird.element.width < 0) {
+            left = window.innerWidth;
+            bird.element.style.top = Math.random() * 300 + "px";
+        }
+        bird.element.style.left = left + "px";
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+// Show cake
+document.getElementById("showCakeBtn").addEventListener("click", () => {
+    const cakeContainer = document.getElementById("cake");
+    cakeContainer.style.display = "block";
+    cakeContainer.style.animation = "popCake 0.6s forwards";
+
+    setTimeout(() => {
+        const message = document.getElementById("specialMessage");
+        message.textContent = "Wishing a very happy and blessed birthday today my love. I love you so much, forever and ever, my beautiful Girlfriend! 💖";
+        message.style.animation = "fadeInMessage 1s forwards";
+    }, 600);
+    document.getElementById("showCakeBtn").style.display = "none";
+});
+
+// Confetti + Hearts (no lag)
+let effects = [];
+const MAX_EFFECTS = 150;
+
+function launchEffects() {
+    const colors = ["#ff69b4", "#ffb6c1", "#ff1493", "#ffffff", "#ffe4e1"];
+    const confettiCount = 50;
+    const heartCount = 25;
+
+    if (effects.length >= MAX_EFFECTS) return;
+
+    for (let i = 0; i < confettiCount; i++) {
+        const confetti = document.createElement("div");
+        confetti.className = "effect";
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.width = 5 + Math.random() * 10 + "px";
+        confetti.style.height = 5 + Math.random() * 10 + "px";
+        confetti.style.borderRadius = "3px";
+        confetti.style.left = Math.random() * window.innerWidth + "px";
+        confetti.style.top = "-10px";
+        document.body.appendChild(confetti);
+        effects.push({el: confetti, speed: 2 + Math.random() * 3, drift: Math.random() * 2 - 1});
+    }
+
+    for (let i = 0; i < heartCount; i++) {
+        const heart = document.createElement("img");
+        heart.src = "heart.png";
+        heart.className = "effect";
+        heart.style.width = 20 + Math.random() * 20 + "px";
+        heart.style.left = Math.random() * window.innerWidth + "px";
+        heart.style.top = "-50px";
+        document.body.appendChild(heart);
+        effects.push({el: heart, speed: 2 + Math.random() * 2.5, drift: Math.random() * 2 - 1});
+    }
+}
+
+function animateEffects() {
+    for (let i = effects.length - 1; i >= 0; i--) {
+        const e = effects[i];
+        let top = parseFloat(e.el.style.top);
+        let left = parseFloat(e.el.style.left);
+        e.el.style.top = top + e.speed + "px";
+        e.el.style.left = left + e.drift + "px";
+        if (top > window.innerHeight) {
+            e.el.remove();
+            effects.splice(i, 1);
+        }
+    }
+    requestAnimationFrame(animateEffects);
+}
+animateEffects();
+
+document.getElementById("cake-img").addEventListener("click", () => {
+    launchEffects();
+});
+</script>
+
+</body>
+</html>
